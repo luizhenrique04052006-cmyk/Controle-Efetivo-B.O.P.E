@@ -1,0 +1,300 @@
+```html
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle Efetivo Luiz Henrique | BOPE</title>
+<style>
+:root {
+  --bg:#101410;
+  --panel:#1b211b;
+  --green:#a5b88b;
+  --gold:#c6aa69;
+  --text:#f1f1eb;
+  --muted:#a4aaa0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:#080c09;padding:24px 18px;border-bottom:2px solid var(--gold)}
+header h1{font-size:21px;margin:0 0 7px}
+header p{color:var(--green);margin:0;font-size:12px;letter-spacing:2px}
+.container{max-width:1100px;margin:auto;padding:18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+button{border:0;border-radius:6px;padding:11px 15px;cursor:pointer;font-weight:bold;background:#354035;color:white}
+button.active,button.primary{background:#758c5b;color:#101510}
+button.danger{background:#783b35;color:white}
+.panel{background:var(--panel);padding:17px;border:1px solid #343d32;border-radius:9px;margin-bottom:17px}
+h2{font-size:17px;margin-top:0;color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel);padding:17px;border-radius:8px;border:1px solid #343d32}
+.stat strong{display:block;font-size:27px;color:var(--gold);margin-top:8px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 13px;border-radius:5px;border:1px solid #485247;background:#111811;color:white;font-size:14px}
+label{font-size:12px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:12px 8px;text-align:left;border-bottom:1px solid #394139}
+th{color:var(--gold)}
+.table-wrap{overflow-x:auto}
+.tag{background:#34432f;padding:5px 8px;border-radius:4px;font-size:11px}
+.hidden{display:none}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:7px;font-size:11px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<h1>⚔ CONTROLE EFETIVO LUIZ HENRIQUE</h1>
+<p>BATALHÃO DE OPERAÇÕES POLICIAIS ESPECIAIS</p>
+</header>
+
+<div class="container">
+<nav>
+<button class="active" onclick="showTab('inicio',this)">Painel</button>
+<button onclick="showTab('efetivo',this)">Efetivo</button>
+<button onclick="showTab('operacoes',this)">Operações</button>
+<button onclick="showTab('relatorios',this)">Relatórios</button>
+<button onclick="showTab('admin',this)">Administração</button>
+</nav>
+
+<section id="inicio">
+<div class="stats">
+<div class="stat">EFETIVO TOTAL<strong id="total">0</strong></div>
+<div class="stat">ATIVOS<strong id="ativos">0</strong></div>
+<div class="stat">INATIVOS<strong id="inativos">0</strong></div>
+<div class="stat">OPERAÇÕES<strong id="totalOp">0</strong></div>
+</div>
+<div class="panel">
+<h2>PAINEL DE COMANDO</h2>
+<p>Bem-vindo ao sistema de controle operacional.</p>
+<p>Gerenciamento administrativo do efetivo B.O.P.E.</p>
+</div>
+</section>
+
+<section id="efetivo" class="hidden">
+<div class="panel">
+<h2>CADASTRAR POLICIAL</h2>
+<form id="formPolicial">
+<input type="hidden" id="editId">
+<div class="form-grid">
+<div><label>Nome completo</label><input id="nome" required placeholder="Nome do policial"></div>
+<div><label>ID</label><input id="identificacao" required placeholder="ID no jogo"></div>
+<div><label>Patente</label>
+<select id="patente">
+<option>Recruta</option><option>Soldado</option><option>Cabo</option>
+<option>3º Sargento</option><option>2º Sargento</option>
+<option>1º Sargento</option><option>Subtenente</option>
+<option>2º Tenente</option><option>1º Tenente</option>
+<option>Capitão</option><option>Major</option>
+<option>Tenente-Coronel</option><option>Coronel</option><option>General</option>
+</select></div>
+<div><label>Situação</label><select id="situacao"><option>Ativo</option><option>Inativo</option></select></div>
+<div><label>Unidade</label><select id="unidade"><option>B.O.P.E</option><option>ROCAM</option><option>ROTA</option><option>PRF</option></select></div>
+</div>
+<button class="primary" type="submit">SALVAR POLICIAL</button>
+<button type="button" onclick="limparForm()">LIMPAR</button>
+</form>
+</div>
+
+<div class="panel">
+<h2>EFETIVO CADASTRADO</h2>
+<input id="busca" placeholder="Pesquisar por nome, ID ou patente..." oninput="render()">
+<div class="table-wrap">
+<table>
+<thead><tr><th>POLICIAL</th><th>ID</th><th>PATENTE</th><th>SITUAÇÃO</th><th>UNIDADE</th><th>AÇÕES</th></tr></thead>
+<tbody id="lista"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="operacoes" class="hidden">
+<div class="panel">
+<h2>REGISTRAR OPERAÇÃO</h2>
+<form id="formOperacao">
+<label>Nome da operação</label><input id="opNome" required>
+<label>Responsável</label><input id="opResponsavel" required>
+<label>Data</label><input type="date" id="opData" required>
+<label>Descrição</label><textarea id="opDescricao" rows="3"></textarea>
+<button class="primary">REGISTRAR OPERAÇÃO</button>
+</form>
+</div>
+<div class="panel"><h2>HISTÓRICO DE OPERAÇÕES</h2><div id="historico"></div></div>
+</section>
+
+<section id="relatorios" class="hidden">
+<div class="panel">
+<h2>RELATÓRIO DO EFETIVO</h2>
+<p id="resumo"></p>
+<button class="primary" onclick="exportar()">EXPORTAR DADOS CSV</button>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="panel">
+<h2>ADMINISTRAÇÃO</h2>
+<p>Área administrativa do sistema.</p>
+<label>Senha administrativa local</label>
+<input type="password" id="senha" placeholder="Criar senha administrativa">
+<button class="primary" onclick="definirSenha()">DEFINIR SENHA</button>
+<p>Esta versão é um protótipo local. A proteção real será implementada pelo Firebase.</p>
+<hr>
+<button class="danger" onclick="backup()">BAIXAR BACKUP JSON</button>
+</div>
+</section>
+</div>
+
+<footer>CONTROLE EFETIVO LUIZ HENRIQUE • B.O.P.E<br>SISTEMA DE GESTÃO OPERACIONAL</footer>
+
+<script>
+let policiais=JSON.parse(localStorage.getItem('policiaisBOPE')||'[]');
+let operacoes=JSON.parse(localStorage.getItem('operacoesBOPE')||'[]');
+let senhaAdmin=localStorage.getItem('senhaBOPE')||'';
+
+function salvar(){
+localStorage.setItem('policiaisBOPE',JSON.stringify(policiais));
+localStorage.setItem('operacoesBOPE',JSON.stringify(operacoes));
+render();
+}
+
+function showTab(id,btn){
+document.querySelectorAll('.container section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+render();
+}
+
+function limparForm(){
+document.getElementById('formPolicial').reset();
+document.getElementById('editId').value='';
+}
+
+document.getElementById('formPolicial').addEventListener('submit',e=>{
+e.preventDefault();
+const id=document.getElementById('editId').value;
+const p={
+nome:nome.value.trim(),
+identificacao:identificacao.value.trim(),
+patente:patente.value,
+situacao:situacao.value,
+unidade:unidade.value
+};
+if(id){
+const index=policiais.findIndex(x=>x.id===id);
+if(index>=0) policiais[index]={...p,id};
+}else{
+p.id=String(Date.now());
+policiais.push(p);
+}
+salvar();
+limparForm();
+alert('Cadastro salvo com sucesso!');
+});
+
+function editar(id){
+const p=policiais.find(x=>x.id===id);
+if(!p)return;
+showTab('efetivo',document.querySelectorAll('nav button')[1]);
+document.getElementById('editId').value=p.id;
+nome.value=p.nome;
+identificacao.value=p.identificacao;
+patente.value=p.patente;
+situacao.value=p.situacao;
+unidade.value=p.unidade;
+window.scrollTo(0,0);
+}
+
+function excluir(id){
+if(!senhaAdmin){alert('Configure a senha administrativa primeiro.');return;}
+const senha=prompt('Digite a senha administrativa:');
+if(senha!==senhaAdmin){alert('Senha incorreta.');return;}
+if(confirm('Confirma a exclusão deste policial?')){
+policiais=policiais.filter(p=>p.id!==id);
+salvar();
+}
+}
+
+function render(){
+const ativos=policiais.filter(p=>p.situacao==='Ativo').length;
+document.getElementById('total').textContent=policiais.length;
+document.getElementById('ativos').textContent=ativos;
+document.getElementById('inativos').textContent=policiais.length-ativos;
+document.getElementById('totalOp').textContent=operacoes.length;
+
+const q=(document.getElementById('busca')?.value||'').toLowerCase();
+document.getElementById('lista').innerHTML=policiais
+.filter(p=>(p.nome+' '+p.identificacao+' '+p.patente).toLowerCase().includes(q))
+.map(p=>`<tr>
+<td>${escapeHTML(p.nome)}</td>
+<td>${escapeHTML(p.identificacao)}</td>
+<td>${escapeHTML(p.patente)}</td>
+<td><span class="tag">${escapeHTML(p.situacao)}</span></td>
+<td>${escapeHTML(p.unidade)}</td>
+<td><div class="actions">
+<button onclick="editar('${p.id}')">EDITAR</button>
+<button class="danger" onclick="excluir('${p.id}')">EXCLUIR</button>
+</div></td></tr>`).join('');
+
+document.getElementById('historico').innerHTML=operacoes.map(o=>
+`<div class="panel"><b>${escapeHTML(o.nome)}</b>
+<p>${escapeHTML(o.responsavel)} • ${escapeHTML(o.data)}</p>
+<p>${escapeHTML(o.descricao)}</p></div>`).join('')||'Nenhuma operação registrada.';
+
+document.getElementById('resumo').textContent=
+`Total: ${policiais.length} | Ativos: ${ativos} | Inativos: ${policiais.length-ativos} | Operações: ${operacoes.length}`;
+}
+
+function escapeHTML(s){
+return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.getElementById('formOperacao').addEventListener('submit',e=>{
+e.preventDefault();
+operacoes.push({
+nome:opNome.value,
+responsavel:opResponsavel.value,
+data:opData.value,
+descricao:opDescricao.value
+});
+salvar();
+e.target.reset();
+alert('Operação registrada!');
+});
+
+function definirSenha(){
+const s=document.getElementById('senha').value;
+if(s.length<6){alert('Use uma senha com pelo menos 6 caracteres.');return;}
+senhaAdmin=s;
+localStorage.setItem('senhaBOPE',s);
+alert('Senha local definida.');
+}
+
+function backup(){
+const blob=new Blob([JSON.stringify({policiais,operacoes},null,2)],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='backup-controle-efetivo.json';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function exportar(){
+const linhas=[['Nome','ID','Patente','Situação','Unidade'],
+...policiais.map(p=>[p.nome,p.identificacao,p.patente,p.situacao,p.unidade])];
+const csv=linhas.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='relatorio-efetivo.csv';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+render();
+</script>
+</body>
+</html>
+```
