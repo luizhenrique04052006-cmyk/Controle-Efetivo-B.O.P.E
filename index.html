@@ -1,19 +1,14 @@
-```html
 
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Controle Efetivo Luiz Henrique | BOPE</title>
 <style>
 :root {
-  --bg:#101410;
-  --panel:#1b211b;
-  --green:#a5b88b;
-  --gold:#c6aa69;
-  --text:#f1f1eb;
-  --muted:#a4aaa0;
+  --bg:#101410; --panel:#1b211b; --green:#a5b88b;
+  --gold:#c6aa69; --text:#f1f1eb; --muted:#a4aaa0;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -25,6 +20,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
 button{border:0;border-radius:6px;padding:11px 15px;cursor:pointer;font-weight:bold;background:#354035;color:white}
 button.active,button.primary{background:#758c5b;color:#101510}
 button.danger{background:#783b35;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
 .panel{background:var(--panel);padding:17px;border:1px solid #343d32;border-radius:9px;margin-bottom:17px}
 h2{font-size:17px;margin-top:0;color:var(--green)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
@@ -38,25 +34,49 @@ th,td{padding:12px 8px;text-align:left;border-bottom:1px solid #394139}
 th{color:var(--gold)}
 .table-wrap{overflow-x:auto}
 .tag{background:#34432f;padding:5px 8px;border-radius:4px;font-size:11px}
-.hidden{display:none}
+.hidden{display:none!important}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .actions button{padding:7px;font-size:11px}
 footer{text-align:center;padding:25px;color:var(--muted);font-size:11px}
+#mensagem{color:var(--gold);font-size:13px;white-space:pre-wrap}
+.userbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>⚔ CONTROLE EFETIVO LUIZ HENRIQUE</h1>
 <p>BATALHÃO DE OPERAÇÕES POLICIAIS ESPECIAIS</p>
 </header>
 
 <div class="container">
+
+<section id="loginArea" class="panel">
+<h2>ACESSO AO SISTEMA</h2>
+<p>Entre com sua conta ou crie um cadastro.</p>
+<label>E-mail</label>
+<input id="email" type="email" placeholder="Seu e-mail">
+<label>Senha</label>
+<input id="password" type="password" placeholder="Sua senha">
+<div class="actions">
+<button class="primary" id="entrar">ENTRAR</button>
+<button id="registrar">CRIAR CONTA</button>
+</div>
+<p id="mensagem"></p>
+</section>
+
+<div id="appArea" class="hidden">
+<div class="userbar">
+<span id="usuarioAtual"></span>
+<button id="sair">SAIR</button>
+</div>
+
 <nav>
-<button class="active" onclick="showTab('inicio',this)">Painel</button>
-<button onclick="showTab('efetivo',this)">Efetivo</button>
-<button onclick="showTab('operacoes',this)">Operações</button>
-<button onclick="showTab('relatorios',this)">Relatórios</button>
-<button onclick="showTab('admin',this)">Administração</button>
+<button class="active" data-tab="inicio">Painel</button>
+<button data-tab="efetivo">Efetivo</button>
+<button data-tab="operacoes">Operações</button>
+<button data-tab="relatorios">Relatórios</button>
+<button data-tab="admin">Administração</button>
 </nav>
 
 <section id="inicio">
@@ -70,6 +90,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:11px}
 <h2>PAINEL DE COMANDO</h2>
 <p>Bem-vindo ao sistema de controle operacional.</p>
 <p>Gerenciamento administrativo do efetivo B.O.P.E.</p>
+<p id="statusOnline">Conectando ao banco de dados...</p>
 </div>
 </section>
 
@@ -94,13 +115,13 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:11px}
 <div><label>Unidade</label><select id="unidade"><option>B.O.P.E</option><option>ROCAM</option><option>ROTA</option><option>PRF</option></select></div>
 </div>
 <button class="primary" type="submit">SALVAR POLICIAL</button>
-<button type="button" onclick="limparForm()">LIMPAR</button>
+<button type="button" id="limpar">LIMPAR</button>
 </form>
 </div>
 
 <div class="panel">
 <h2>EFETIVO CADASTRADO</h2>
-<input id="busca" placeholder="Pesquisar por nome, ID ou patente..." oninput="render()">
+<input id="busca" placeholder="Pesquisar por nome, ID ou patente...">
 <div class="table-wrap">
 <table>
 <thead><tr><th>POLICIAL</th><th>ID</th><th>PATENTE</th><th>SITUAÇÃO</th><th>UNIDADE</th><th>AÇÕES</th></tr></thead>
@@ -128,7 +149,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:11px}
 <div class="panel">
 <h2>RELATÓRIO DO EFETIVO</h2>
 <p id="resumo"></p>
-<button class="primary" onclick="exportar()">EXPORTAR DADOS CSV</button>
+<button class="primary" id="exportar">EXPORTAR DADOS CSV</button>
 </div>
 </section>
 
@@ -136,182 +157,281 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:11px}
 <div class="panel">
 <h2>ADMINISTRAÇÃO</h2>
 <p>Área administrativa do sistema.</p>
-<label>Senha administrativa local</label>
-<input type="password" id="senha" placeholder="Criar senha administrativa">
-<button class="primary" onclick="definirSenha()">DEFINIR SENHA</button>
-<p>Esta versão é um protótipo local. A proteção real será implementada pelo Firebase.</p>
-<hr>
-<button class="danger" onclick="backup()">BAIXAR BACKUP JSON</button>
+<p id="nivelAcesso"></p>
+<p>Somente a conta autorizada no Firebase pode excluir registros.</p>
+<button class="danger" id="backup">BAIXAR BACKUP JSON</button>
 </div>
 </section>
+</div>
 </div>
 
 <footer>CONTROLE EFETIVO LUIZ HENRIQUE • B.O.P.E<br>SISTEMA DE GESTÃO OPERACIONAL</footer>
 
-<script>
-let policiais=JSON.parse(localStorage.getItem('policiaisBOPE')||'[]');
-let operacoes=JSON.parse(localStorage.getItem('operacoesBOPE')||'[]');
-let senhaAdmin=localStorage.getItem('senhaBOPE')||'';
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+  createUserWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, doc, updateDoc, deleteDoc,
+  onSnapshot, getDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-function salvar(){
-localStorage.setItem('policiaisBOPE',JSON.stringify(policiais));
-localStorage.setItem('operacoesBOPE',JSON.stringify(operacoes));
-render();
-}
-
-function showTab(id,btn){
-document.querySelectorAll('.container section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
-render();
-}
-
-function limparForm(){
-document.getElementById('formPolicial').reset();
-document.getElementById('editId').value='';
-}
-
-document.getElementById('formPolicial').addEventListener('submit',e=>{
-e.preventDefault();
-const id=document.getElementById('editId').value;
-const p={
-nome:nome.value.trim(),
-identificacao:identificacao.value.trim(),
-patente:patente.value,
-situacao:situacao.value,
-unidade:unidade.value
+const firebaseConfig = {
+  apiKey: "AIzaSyDdEQZZG2fWcSlUePM3E3O04fBt9IZoPCss",
+  authDomain: "controle-efetivo-bope.firebaseapp.com",
+  projectId: "controle-efetivo-bope",
+  storageBucket: "controle-efetivo-bope.firebasestorage.app",
+  messagingSenderId: "552676537267",
+  appId: "1:552676537267:web:6d89d83243585ba59611c6"
 };
-if(id){
-const index=policiais.findIndex(x=>x.id===id);
-if(index>=0) policiais[index]={...p,id};
-}else{
-p.id=String(Date.now());
-policiais.push(p);
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let policiais = [];
+let operacoes = [];
+let admin = false;
+let pararPoliciais = null;
+let pararOperacoes = null;
+
+const $ = id => document.getElementById(id);
+const loginArea = $("loginArea");
+const appArea = $("appArea");
+
+function mensagem(txt) {
+  $("mensagem").textContent = txt;
 }
-salvar();
-limparForm();
-alert('Cadastro salvo com sucesso!');
+
+function escapeHTML(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+$("entrar").addEventListener("click", async () => {
+  try {
+    mensagem("Entrando...");
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    mensagem("");
+  } catch(e) {
+    mensagem("Não foi possível entrar: " + e.message);
+  }
 });
 
-function editar(id){
-const p=policiais.find(x=>x.id===id);
-if(!p)return;
-showTab('efetivo',document.querySelectorAll('nav button')[1]);
-document.getElementById('editId').value=p.id;
-nome.value=p.nome;
-identificacao.value=p.identificacao;
-patente.value=p.patente;
-situacao.value=p.situacao;
-unidade.value=p.unidade;
-window.scrollTo(0,0);
-}
-
-function excluir(id){
-if(!senhaAdmin){alert('Configure a senha administrativa primeiro.');return;}
-const senha=prompt('Digite a senha administrativa:');
-if(senha!==senhaAdmin){alert('Senha incorreta.');return;}
-if(confirm('Confirma a exclusão deste policial?')){
-policiais=policiais.filter(p=>p.id!==id);
-salvar();
-}
-}
-
-function render(){
-const ativos=policiais.filter(p=>p.situacao==='Ativo').length;
-document.getElementById('total').textContent=policiais.length;
-document.getElementById('ativos').textContent=ativos;
-document.getElementById('inativos').textContent=policiais.length-ativos;
-document.getElementById('totalOp').textContent=operacoes.length;
-
-const q=(document.getElementById('busca')?.value||'').toLowerCase();
-document.getElementById('lista').innerHTML=policiais
-.filter(p=>(p.nome+' '+p.identificacao+' '+p.patente).toLowerCase().includes(q))
-.map(p=>`<tr>
-<td>${escapeHTML(p.nome)}</td>
-<td>${escapeHTML(p.identificacao)}</td>
-<td>${escapeHTML(p.patente)}</td>
-<td><span class="tag">${escapeHTML(p.situacao)}</span></td>
-<td>${escapeHTML(p.unidade)}</td>
-<td><div class="actions">
-<button onclick="editar('${p.id}')">EDITAR</button>
-<button class="danger" onclick="excluir('${p.id}')">EXCLUIR</button>
-</div></td></tr>`).join('');
-
-document.getElementById('historico').innerHTML=operacoes.map(o=>
-`<div class="panel"><b>${escapeHTML(o.nome)}</b>
-<p>${escapeHTML(o.responsavel)} • ${escapeHTML(o.data)}</p>
-<p>${escapeHTML(o.descricao)}</p></div>`).join('')||'Nenhuma operação registrada.';
-
-document.getElementById('resumo').textContent=
-`Total: ${policiais.length} | Ativos: ${ativos} | Inativos: ${policiais.length-ativos} | Operações: ${operacoes.length}`;
-}
-
-function escapeHTML(s){
-return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-document.getElementById('formOperacao').addEventListener('submit',e=>{
-e.preventDefault();
-operacoes.push({
-nome:opNome.value,
-responsavel:opResponsavel.value,
-data:opData.value,
-descricao:opDescricao.value
-});
-salvar();
-e.target.reset();
-alert('Operação registrada!');
+$("registrar").addEventListener("click", async () => {
+  try {
+    if (!$("email").value.trim() || $("password").value.length < 6) {
+      mensagem("Informe um e-mail válido e uma senha com pelo menos 6 caracteres.");
+      return;
+    }
+    mensagem("Criando conta...");
+    await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    mensagem("");
+  } catch(e) {
+    mensagem("Não foi possível criar a conta: " + e.message);
+  }
 });
 
-function definirSenha(){
-const s=document.getElementById('senha').value;
-if(s.length<6){alert('Use uma senha com pelo menos 6 caracteres.');return;}
-senhaAdmin=s;
-localStorage.setItem('senhaBOPE',s);
-alert('Senha local definida.');
+$("sair").addEventListener("click", () => signOut(auth));
+
+function mostrarAba(id) {
+  document.querySelectorAll(".container section[id]").forEach(s => s.classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
 }
 
-function backup(){
-const blob=new Blob([JSON.stringify({policiais,operacoes},null,2)],{type:'application/json'});
-const a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='backup-controle-efetivo.json';
-a.click();
-URL.revokeObjectURL(a.href);
+document.querySelectorAll("nav button").forEach(b => {
+  b.addEventListener("click", () => mostrarAba(b.dataset.tab));
+});
+
+function limparForm() {
+  $("formPolicial").reset();
+  $("editId").value = "";
 }
 
-function exportar(){
-const linhas=[['Nome','ID','Patente','Situação','Unidade'],
-...policiais.map(p=>[p.nome,p.identificacao,p.patente,p.situacao,p.unidade])];
-const csv=linhas.map(l=>l.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
-const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
-const a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='relatorio-efetivo.csv';
-a.click();
-URL.revokeObjectURL(a.href);
-}
+$("limpar").addEventListener("click", limparForm);
+$("busca").addEventListener("input", render);
 
-render();
-</script> 
-</body> <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyDdEQZZG2fWcSlUePM3E3O04fBt9IZoPCss",
-    authDomain: "controle-efetivo-bope.firebaseapp.com",
-    projectId: "controle-efetivo-bope",
-    storageBucket: "controle-efetivo-bope.firebasestorage.app",
-    messagingSenderId: "552676537267",
-    appId: "1:552676537267:web:6d89d83243585ba59611c6"
+$("formPolicial").addEventListener("submit", async e => {
+  e.preventDefault();
+  const id = $("editId").value;
+  const p = {
+    nome: $("nome").value.trim(),
+    identificacao: $("identificacao").value.trim(),
+    patente: $("patente").value,
+    situacao: $("situacao").value,
+    unidade: $("unidade").value
   };
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  try {
+    if (id) {
+      await updateDoc(doc(db, "policiais", id), p);
+    } else {
+      await addDoc(collection(db, "policiais"), {
+        ...p, criadoEm: serverTimestamp()
+      });
+    }
+    limparForm();
+    alert("Cadastro salvo com sucesso!");
+  } catch(err) {
+    alert("Erro ao salvar policial: " + err.message);
+  }
+});
 
-  console.log("Firebase conectado!");
+function editar(id) {
+  const p = policiais.find(x => x.id === id);
+  if (!p) return;
+  mostrarAba("efetivo");
+  $("editId").value = p.id;
+  $("nome").value = p.nome;
+  $("identificacao").value = p.identificacao;
+  $("patente").value = p.patente;
+  $("situacao").value = p.situacao;
+  $("unidade").value = p.unidade;
+  window.scrollTo(0, 0);
+}
+
+async function excluir(id) {
+  if (!admin) {
+    alert("Somente o administrador pode excluir registros.");
+    return;
+  }
+  if (!confirm("Confirma a exclusão deste policial?")) return;
+  try {
+    await deleteDoc(doc(db, "policiais", id));
+  } catch(e) {
+    alert("Não foi possível excluir: " + e.message);
+  }
+}
+
+$("formOperacao").addEventListener("submit", async e => {
+  e.preventDefault();
+  try {
+    await addDoc(collection(db, "operacoes"), {
+      nome: $("opNome").value.trim(),
+      responsavel: $("opResponsavel").value.trim(),
+      data: $("opData").value,
+      descricao: $("opDescricao").value.trim(),
+      criadoEm: serverTimestamp()
+    });
+    e.target.reset();
+    alert("Operação registrada!");
+  } catch(err) {
+    alert("Erro ao registrar operação: " + err.message);
+  }
+});
+
+function render() {
+  const ativos = policiais.filter(p => p.situacao === "Ativo").length;
+  $("total").textContent = policiais.length;
+  $("ativos").textContent = ativos;
+  $("inativos").textContent = policiais.length - ativos;
+  $("totalOp").textContent = operacoes.length;
+
+  const q = $("busca").value.toLowerCase();
+  $("lista").innerHTML = policiais
+    .filter(p => (p.nome + " " + p.identificacao + " " + p.patente).toLowerCase().includes(q))
+    .map(p => `<tr>
+      <td>${escapeHTML(p.nome)}</td>
+      <td>${escapeHTML(p.identificacao)}</td>
+      <td>${escapeHTML(p.patente)}</td>
+      <td><span class="tag">${escapeHTML(p.situacao)}</span></td>
+      <td>${escapeHTML(p.unidade)}</td>
+      <td><div class="actions">
+        <button data-editar="${escapeHTML(p.id)}">EDITAR</button>
+        ${admin ? `<button class="danger" data-excluir="${escapeHTML(p.id)}">EXCLUIR</button>` : ""}
+      </div></td></tr>`).join("");
+
+  $("historico").innerHTML = operacoes.map(o =>
+    `<div class="panel"><b>${escapeHTML(o.nome)}</b>
+    <p>${escapeHTML(o.responsavel)} • ${escapeHTML(o.data)}</p>
+    <p>${escapeHTML(o.descricao)}</p></div>`
+  ).join("") || "Nenhuma operação registrada.";
+
+  $("resumo").textContent =
+    `Total: ${policiais.length} | Ativos: ${ativos} | Inativos: ${policiais.length - ativos} | Operações: ${operacoes.length}`;
+}
+
+$("lista").addEventListener("click", e => {
+  const editarId = e.target.dataset.editar;
+  const excluirId = e.target.dataset.excluir;
+  if (editarId) editar(editarId);
+  if (excluirId) excluir(excluirId);
+});
+
+$("exportar").addEventListener("click", () => {
+  const linhas = [
+    ["Nome","ID","Patente","Situação","Unidade"],
+    ...policiais.map(p => [p.nome,p.identificacao,p.patente,p.situacao,p.unidade])
+  ];
+  const csv = linhas.map(l => l.map(v =>
+    '"' + String(v ?? "").replace(/"/g,'""') + '"'
+  ).join(";")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "relatorio-efetivo.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+$("backup").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({policiais,operacoes},null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "backup-controle-efetivo.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+onAuthStateChanged(auth, async user => {
+  if (pararPoliciais) pararPoliciais();
+  if (pararOperacoes) pararOperacoes();
+  pararPoliciais = null;
+  pararOperacoes = null;
+
+  if (!user) {
+    loginArea.classList.remove("hidden");
+    appArea.classList.add("hidden");
+    policiais = [];
+    operacoes = [];
+    admin = false;
+    return;
+  }
+
+  loginArea.classList.add("hidden");
+  appArea.classList.remove("hidden");
+  $("usuarioAtual").textContent = "Conectado: " + user.email;
+
+  try {
+    const adminDoc = await getDoc(doc(db, "admins", user.uid));
+    admin = adminDoc.exists();
+    $("nivelAcesso").textContent = admin ? "Acesso: ADMINISTRADOR" : "Acesso: POLICIAL";
+    $("statusOnline").textContent = "Banco de dados conectado e sincronizando.";
+
+    pararPoliciais = onSnapshot(collection(db, "policiais"), snap => {
+      policiais = snap.docs.map(d => ({id:d.id, ...d.data()}));
+      render();
+    }, err => {
+      $("statusOnline").textContent = "Erro ao carregar efetivo: " + err.message;
+    });
+
+    pararOperacoes = onSnapshot(collection(db, "operacoes"), snap => {
+      operacoes = snap.docs.map(d => ({id:d.id, ...d.data()}));
+      render();
+    }, err => {
+      $("statusOnline").textContent = "Erro ao carregar operações: " + err.message;
+    });
+
+    render();
+  } catch(e) {
+    $("statusOnline").textContent = "Erro de acesso ao Firebase: " + e.message;
+  }
+});
 </script>
+</body>
 </html>
-```
