@@ -294,7 +294,24 @@ URL.revokeObjectURL(a.href);
 }
 
 render();
+</script> 
+</body> <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDdEQZZG2fWcSlUePM3E3O04fBt9IZoPCss",
+    authDomain: "controle-efetivo-bope.firebaseapp.com",
+    projectId: "controle-efetivo-bope",
+    storageBucket: "controle-efetivo-bope.firebasestorage.app",
+    messagingSenderId: "552676537267",
+    appId: "1:552676537267:web:6d89d83243585ba59611c6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  console.log("Firebase conectado!");
 </script>
-</body>
 </html>
 ```
